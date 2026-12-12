@@ -86,7 +86,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path == "/files":
+        if u.path == "/status":
+            self.send_json({"ok": True, "app": "kobra-files",
+                            "gcodes_dir": gcodes_dir()})
+        elif u.path == "/files":
             self.send_json({"ok": True, "files": list_files(),
                             "gcodes_dir": gcodes_dir()})
         elif u.path == "/download":
