@@ -1,0 +1,8 @@
+{
+    "$version": "1",
+    "name": "STL AutoPrint",
+    "description": "Wykrywa pliki .stl (gcodes/USB), sam generuje .gcode prostym slicerem; ustawienia i end g-code na porcie 7131",
+    "version": "1.0",
+    "depends": [],
+    "requirements": { "cpu": 0, "memory": 0 }
+}

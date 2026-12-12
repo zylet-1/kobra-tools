@@ -1,0 +1,1 @@
+{"$version": "1", "name": "Kobra Temps", "description": "Temperatury dyszy i stolu na zywo z wykresem, nagrzewanie PLA/PETG; strona WWW na porcie 7134", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}

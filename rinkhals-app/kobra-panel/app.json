@@ -1,0 +1,1 @@
+{"$version":"1","depends":[],"description":"Status i sterowanie drukarka przez Moonrakera: temperatury, postep druku, ACE Pro, pauza/wznow/anuluj; strona WWW na porcie 7132","name":"Kobra Panel","requirements":{"cpu":0,"memory":0},"version":"1.0"}
