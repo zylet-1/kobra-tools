@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Kobra Temps - temperatury na zywo + wykres (port 7134)
+# Kobra Temps - live temperatures + chart (port 7134)
 import json, os, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.request import Request, urlopen
@@ -36,24 +36,24 @@ def watcher():
                 del HISTORY[:-600]
         time.sleep(3)
 
-PAGE = """<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Kobra Temps</title>
 <style>body{font-family:sans-serif;background:#111;color:#eee;max-width:640px;margin:20px auto;padding:0 16px}
 .card{background:#1d1d1d;border-radius:12px;padding:16px;margin:12px 0}
 button{font-size:16px;padding:12px 18px;margin:4px;border:0;border-radius:10px;cursor:pointer;background:#f5a623}
 .cool{background:#555;color:#fff}.big{font-size:26px}.muted{color:#999}</style></head><body>
 <h1>Kobra Temps</h1>
-<div class="card"><div class="big" id="now">Ładowanie…</div>
+<div class="card"><div class="big" id="now">Loading…</div>
 <canvas id="chart" width="600" height="220" style="width:100%;background:#161616;border-radius:8px"></canvas>
-<p class="muted">Pomarańczowy: dysza, niebieski: stół (ostatnie ~30 min)</p></div>
+<p class="muted">Orange: nozzle, blue: bed (last ~30 min)</p></div>
 <div class="card">
 <button onclick="heat('pla')">PLA 210/60</button>
 <button onclick="heat('petg')">PETG 240/80</button>
-<button class="cool" onclick="heat('cool')">Chłodzenie</button>
+<button class="cool" onclick="heat('cool')">Cooldown</button>
 <p class="muted" id="msg"></p></div>
 <script>
 function heat(p){fetch('/heat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({preset:p})})
-.then(r=>r.json()).then(d=>document.getElementById('msg').textContent=d.ok?'OK: '+p:'Błąd: '+d.error);}
+.then(r=>r.json()).then(d=>document.getElementById('msg').textContent=d.ok?'OK: '+p:'Error: '+d.error);}
 function draw(h){var c=document.getElementById('chart'),x=c.getContext('2d');
  x.clearRect(0,0,c.width,c.height);if(h.length<2)return;
  var max=260;function line(idx,color){x.strokeStyle=color;x.beginPath();
@@ -62,8 +62,8 @@ function draw(h){var c=document.getElementById('chart'),x=c.getContext('2d');
  line(1,'#f5a623');line(2,'#6cf');}
 function refresh(){fetch('/status').then(r=>r.json()).then(d=>{
  document.getElementById('now').textContent=d.ok?
-  'Dysza '+d.nozzle+' / '+d.nozzle_target+' °C · Stół '+d.bed+' / '+d.bed_target+' °C':
-  'Brak Moonrakera: '+d.error;
+  'Nozzle '+d.nozzle+' / '+d.nozzle_target+' °C · Bed '+d.bed+' / '+d.bed_target+' °C':
+  'Moonraker unavailable: '+d.error;
  draw(d.history||[]);});}
 refresh();setInterval(refresh,3000);
 </script></body></html>"""

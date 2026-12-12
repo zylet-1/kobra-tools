@@ -1,1 +1,1 @@
-{"$version": "1", "name": "Kobra ACE", "description": "Status slotow ACE Pro: material, kolor, aktywny filament; strona WWW na porcie 7135", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}
+{"$version": "1", "name": "Kobra ACE", "description": "ACE Pro slot status: material, color, active filament; web page on port 7135", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}

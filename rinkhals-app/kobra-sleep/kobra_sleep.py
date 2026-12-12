@@ -21,7 +21,7 @@ MOONRAKER = os.environ.get("MOONRAKER_URL", "http://127.0.0.1:7125")
 STATE_FILE = os.environ.get("KOBRA_SLEEP_STATE", "/tmp/kobra-sleep.state")
 TOKEN = os.environ.get("KOBRA_SLEEP_TOKEN", "")  # optional shared secret
 
-PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kobra Sleep</title>
 <style>body{font-family:system-ui;background:#0b1220;color:#fff;text-align:center;padding:24px}
@@ -29,12 +29,12 @@ button{font-size:22px;padding:18px 28px;margin:10px;border:0;border-radius:16px;
 #wake{background:#22c55e;color:#06280f}#sleep{background:#334155;color:#fff}
 #state{font-size:20px;margin:18px}</style></head><body>
 <h1>🖨️ Kobra Sleep</h1><div id="state">…</div>
-<button id="wake" onclick="cmd('wake_on')">☀️ Obudź (wake_on)</button>
-<button id="sleep" onclick="cmd('sleep_off')">🌙 Uśpij (sleep_off)</button>
+<button id="wake" onclick="cmd('wake_on')">☀️ Wake up (wake_on)</button>
+<button id="sleep" onclick="cmd('sleep_off')">🌙 Sleep (sleep_off)</button>
 <script>
 async function refresh(){try{let r=await fetch('/status');let j=await r.json();
-document.getElementById('state').textContent='Stan: '+(j.state=='sleep'?'uśpiona 🌙':'obudzona ☀️');}
-catch(e){document.getElementById('state').textContent='Brak połączenia z drukarką';}}
+document.getElementById('state').textContent='State: '+(j.state=='sleep'?'asleep 🌙':'awake ☀️');}
+catch(e){document.getElementById('state').textContent='No connection to the printer';}}
 async function cmd(c){await fetch('/'+c,{method:'POST'});refresh();}
 refresh();setInterval(refresh,5000);
 </script></body></html>"""

@@ -1,1 +1,1 @@
-{"$version": "1", "name": "Kobra Notify", "description": "Powiadomienie dzwiekowe M300 po zakonczeniu druku, ustawienia na porcie 7136", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}
+{"$version": "1", "name": "Kobra Notify", "description": "M300 sound notification after a print finishes, settings on port 7136", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}

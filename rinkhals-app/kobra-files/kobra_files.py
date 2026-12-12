@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Kobra Files - pliki G-code/STL na drukarce i USB (port 7133)
+# Kobra Files - G-code/STL files on the printer and USB (port 7133)
 import json, os, re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs, quote, unquote
@@ -45,30 +45,30 @@ def list_files():
                             "size": os.path.getsize(p)})
     return out
 
-PAGE = """<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Kobra Files</title>
 <style>body{font-family:sans-serif;background:#111;color:#eee;max-width:640px;margin:20px auto;padding:0 16px}
 .card{background:#1d1d1d;border-radius:12px;padding:16px;margin:12px 0}button{padding:8px 14px;border:0;border-radius:8px;cursor:pointer}
 a{color:#6cf}table{width:100%}td{padding:5px 0}.muted{color:#999}</style></head><body>
-<h1>Kobra Files</h1><div class="card" id="list">Ładowanie…</div>
-<div class="card"><h3>Wgraj plik na drukarkę</h3>
+<h1>Kobra Files</h1><div class="card" id="list">Loading…</div>
+<div class="card"><h3>Upload a file to the printer</h3>
 <input type="file" id="f" accept=".gcode,.stl,.3mf">
-<button onclick="up()">Wgraj</button> <span class="muted" id="msg"></span></div>
+<button onclick="up()">Upload</button> <span class="muted" id="msg"></span></div>
 <script>
 function fmt(s){return s>1048576?(s/1048576).toFixed(1)+' MB':Math.round(s/1024)+' KB';}
 function refresh(){fetch('/files').then(r=>r.json()).then(d=>{
  var h='<table>';
- d.files.forEach(function(f){h+='<tr><td>'+f.name+'<br><span class="muted">'+f.root+', '+fmt(f.size)+'</span></td>'+
- '<td><a href="/download?root='+f.root+'&name='+encodeURIComponent(f.name)+'">Pobierz</a></td>'+
- '<td><button onclick="del(\\''+f.root+'\\',\\''+f.name.replace(/'/g,"")+'\\')">Usuń</button></td></tr>';});
- document.getElementById('list').innerHTML=h+'</table>'+(d.files.length?'':'<p class="muted">Brak plików.</p>');
+ d.files.forEach(function(f){h+='<tr><td>'+f.name+'<br><span class="muted">'+(f.root=='drukarka'?'printer':f.root)+', '+fmt(f.size)+'</span></td>'+
+ '<td><a href="/download?root='+f.root+'&name='+encodeURIComponent(f.name)+'">Download</a></td>'+
+ '<td><button onclick="del(\\''+f.root+'\\',\\''+f.name.replace(/'/g,"")+'\\')">Delete</button></td></tr>';});
+ document.getElementById('list').innerHTML=h+'</table>'+(d.files.length?'':'<p class="muted">No files.</p>');
 });}
-function del(root,name){if(!confirm('Usunąć '+name+'?'))return;
+function del(root,name){if(!confirm('Delete '+name+'?'))return;
  fetch('/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({root:root,name:name})})
- .then(r=>r.json()).then(d=>{document.getElementById('msg').textContent=d.ok?'Usunięto':'Błąd: '+d.error;refresh();});}
+ .then(r=>r.json()).then(d=>{document.getElementById('msg').textContent=d.ok?'Deleted':'Error: '+d.error;refresh();});}
 function up(){var f=document.getElementById('f').files[0];if(!f)return;
  fetch('/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f})
- .then(r=>r.json()).then(d=>{document.getElementById('msg').textContent=d.ok?'Wgrano '+d.name:'Błąd: '+d.error;refresh();});}
+ .then(r=>r.json()).then(d=>{document.getElementById('msg').textContent=d.ok?'Uploaded '+d.name:'Error: '+d.error;refresh();});}
 refresh();
 </script></body></html>"""
 
@@ -133,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
                 q = parse_qs(u.query)
                 p = safe_path("drukarka", q.get("name", [""])[0])
                 if not p:
-                    self.send_json({"ok": False, "error": "zła nazwa/rozszerzenie"}, 400)
+                    self.send_json({"ok": False, "error": "bad name/extension"}, 400)
                     return
                 os.makedirs(os.path.dirname(p), exist_ok=True)
                 n = int(self.headers.get("Content-Length", 0))

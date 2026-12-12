@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""STL AutoPrint: watcher STL + prosty slicer + strona ustawien (port 7131).
+"""STL AutoPrint: STL watcher + simple slicer + settings page (port 7131).
 
-Skanuje katalog gcodes Moonrakera i dysk USB (/mnt/udisk). Dla kazdego
-nowego/zmienionego pliku .stl generuje .gcode o tej samej nazwie bazowej
-w katalogu gcodes, wiec model pojawia sie na liscie plikow do druku.
-Ustawienia (m.in. end g-code) na stronie http://IP-DRUKARKI:7131/
+Scans Moonraker's gcodes directory and the USB drive (/mnt/udisk). For
+each new/changed .stl file it generates a .gcode with the same base name
+in the gcodes directory, so the model shows up in the list of printable
+files. Settings (incl. end g-code) at http://PRINTER-IP:7131/
 """
 import json
 import os
@@ -15,7 +15,7 @@ import time
 try:
     from http.server import BaseHTTPRequestHandler, HTTPServer
     from urllib.parse import parse_qs
-except ImportError:  # python2 na starszych obrazach
+except ImportError:  # python2 on older images
     from BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
     from urlparse import parse_qs
 
@@ -82,7 +82,7 @@ DEFAULTS = {
 }
 
 STATE = {'converted': [], 'errors': [], 'last_scan': None}
-SEEN = {}  # sciezka stl -> (mtime, rozmiar)
+SEEN = {}  # stl path -> (mtime, size)
 
 
 def load_settings():
@@ -145,12 +145,12 @@ def scan_once(settings):
                 'stl': stl, 'gcode': gcode_path,
                 'layers': layers, 'filament_mm': round(total_e, 1),
                 'time': time.strftime('%H:%M:%S')})
-            print('STL AutoPrint: %s -> %s (%d warstw)' %
+            print('STL AutoPrint: %s -> %s (%d layers)' %
                   (stl, gcode_path, layers))
         except Exception as e:
             SEEN[stl] = sig
             STATE['errors'].append({'stl': stl, 'error': str(e)})
-            print('STL AutoPrint blad %s: %s' % (stl, e))
+            print('STL AutoPrint error %s: %s' % (stl, e))
     STATE['last_scan'] = time.strftime('%H:%M:%S')
     return found
 
@@ -164,7 +164,7 @@ def watcher():
         time.sleep(5)
 
 
-PAGE = """<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STL AutoPrint</title>
 <style>body{font-family:sans-serif;margin:20px;max-width:640px}
@@ -172,17 +172,17 @@ textarea{width:100%%;height:220px;font-family:monospace}
 label{display:block;margin:12px 0 4px}input{width:90px}
 button{font-size:18px;padding:10px 22px;margin-top:16px}</style></head>
 <body><h1>STL AutoPrint</h1>
-<p>Wrzuc plik .stl na drukarke (gcodes) albo pendrive USB, a .gcode
-pojawi sie sam na liscie plikow do druku.</p>
+<p>Drop a .stl file on the printer (gcodes) or a USB flash drive, and
+the .gcode will appear by itself in the list of printable files.</p>
 <form method="post" action="/settings">
 <label>Slot ACE Pro (1-4): <input name="ace_slot" type="number" min="1" max="4" value="%(ace_slot)s"></label>
-<label>Temperatura stolu: <input name="bed_temp" type="number" value="%(bed_temp)s"></label>
-<label>Temperatura dyszy: <input name="nozzle_temp" type="number" value="%(nozzle_temp)s"></label>
-<label>Wysokosc warstwy (mm): <input name="layer_height" step="0.04" type="number" value="%(layer_height)s"></label>
-<label>end g-code (doklejany na koncu kazdego wygenerowanego pliku):</label>
+<label>Bed temperature: <input name="bed_temp" type="number" value="%(bed_temp)s"></label>
+<label>Nozzle temperature: <input name="nozzle_temp" type="number" value="%(nozzle_temp)s"></label>
+<label>Layer height (mm): <input name="layer_height" step="0.04" type="number" value="%(layer_height)s"></label>
+<label>end g-code (appended to the end of every generated file):</label>
 <textarea name="end_gcode">%(end_gcode)s</textarea>
-<button type="submit">Zapisz ustawienia</button></form>
-<h2>Przetworzone pliki</h2><pre id="status">ladowanie...</pre>
+<button type="submit">Save settings</button></form>
+<h2>Processed files</h2><pre id="status">loading...</pre>
 <script>fetch('/status').then(r=>r.json()).then(d=>{
 document.getElementById('status').textContent=JSON.stringify(d,null,2)});</script>
 </body></html>"""
@@ -239,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
             if 'end_gcode' in form:
                 s['end_gcode'] = form['end_gcode'][0]
         save_settings(s)
-        SEEN.clear()  # przelicz pliki z nowymi ustawieniami
+        SEEN.clear()  # reprocess files with the new settings
         self._send(200, json.dumps({'ok': True, 'settings': s}),
                    'application/json')
 

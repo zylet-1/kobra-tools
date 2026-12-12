@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Prosty slicer STL -> G-code w czystym Pythonie (bez zaleznosci).
+"""Simple STL -> G-code slicer in pure Python (no dependencies).
 
-Warstwy 0.2 mm, obrysy z przeciec trojkatow z plaszczyzna warstwy,
-wypelnienie liniowe naprzemiennie X/Y. Dla drukarki Anycubic Kobra 3 V2
-(Rinkhals), stol 255x255, dysza 0.4, filament 1.75.
+0.2 mm layers, perimeters from triangle intersections with the layer
+plane, linear infill alternating X/Y. For the Anycubic Kobra 3 V2
+printer (Rinkhals), 255x255 bed, 0.4 nozzle, 1.75 filament.
 """
 import math
 import struct
@@ -14,7 +14,7 @@ BED_Y = 255.0
 
 
 def parse_stl(path):
-    """Zwraca liste trojkatow: [((x,y,z),(x,y,z),(x,y,z)), ...]"""
+    """Returns a list of triangles: [((x,y,z),(x,y,z),(x,y,z)), ...]"""
     with open(path, 'rb') as f:
         data = f.read()
     tris = []
@@ -41,7 +41,7 @@ def parse_stl(path):
 
 
 def _segments_at(tris, z):
-    """Odcinki przeciecia trojkatow z plaszczyzna z."""
+    """Segments where triangles intersect the plane z."""
     segs = []
     for tri in tris:
         pts = []
@@ -62,7 +62,7 @@ def _key(p):
 
 
 def _chain_loops(segs):
-    """Laczy odcinki w petle (obrysy)."""
+    """Joins segments into loops (perimeters)."""
     from collections import defaultdict
     adj = defaultdict(list)
     for i, (a, b) in enumerate(segs):
@@ -92,7 +92,7 @@ def _chain_loops(segs):
 
 
 def _infill_lines(segs, spacing, along_x):
-    """Linie wypelnienia przyciete do wnetrza obrysow (parzystosc przeciec)."""
+    """Infill lines clipped to the inside of perimeters (intersection parity)."""
     if not segs:
         return []
     lines = []
@@ -120,14 +120,14 @@ def _infill_lines(segs, spacing, along_x):
 
 
 def slice_stl(path, settings):
-    """Generuje G-code (str) z pliku STL wedlug ustawien."""
+    """Generates G-code (str) from an STL file according to the settings."""
     tris = parse_stl(path)
     if not tris:
-        raise ValueError('Pusty lub niepoprawny plik STL')
+        raise ValueError('Empty or invalid STL file')
     xs = [v[0] for t in tris for v in t]
     ys = [v[1] for t in tris for v in t]
     zs = [v[2] for t in tris for v in t]
-    # wycentruj na stole, postaw na z=0
+    # center on the bed, put the base at z=0
     dx = BED_X / 2.0 - (min(xs) + max(xs)) / 2.0
     dy = BED_Y / 2.0 - (min(ys) + max(ys)) / 2.0
     dz = -min(zs)
@@ -144,8 +144,8 @@ def slice_stl(path, settings):
     e_per_mm = lh * width / (math.pi * 0.875 ** 2)
 
     out = []
-    out.append('; STL AutoPrint - prosty slicer Rinkhals')
-    out.append('; model: %s  wysokosc: %.2f mm' % (path.split('/')[-1], height))
+    out.append('; STL AutoPrint - simple Rinkhals slicer')
+    out.append('; model: %s  height: %.2f mm' % (path.split('/')[-1], height))
     out.append('T%d' % (slot - 1))
     out.append('M140 S%d' % bed_t)
     out.append('M104 S%d' % noz_t)
@@ -153,7 +153,7 @@ def slice_stl(path, settings):
     out.append('M190 S%d' % bed_t)
     out.append('M109 S%d' % noz_t)
     out.append('G92 E0')
-    out.append('M83 ; ekstruzja wzgledna')
+    out.append('M83 ; relative extrusion')
     # purge line
     out.append('G1 Z0.3 F600')
     out.append('G1 X10 Y10 F3000')
@@ -194,9 +194,9 @@ def slice_stl(path, settings):
         segs = _segments_at(tris, zc)
         if not segs:
             continue
-        out.append('; warstwa %d/%d Z=%.2f' % (layer + 1, layers, z))
+        out.append('; layer %d/%d Z=%.2f' % (layer + 1, layers, z))
         if layer == 1:
-            out.append('M106 S255 ; wentylator')
+            out.append('M106 S255 ; fan')
         speed = 1200 if layer == 0 else 3000
         for loop in _chain_loops(segs):
             travel(loop[0], z)
@@ -206,7 +206,7 @@ def slice_stl(path, settings):
             travel(a, z)
             extrude_to(b, speed)
 
-    out.append('; koniec druku')
+    out.append('; end of print')
     out.append('M106 S0')
     out.append('M104 S0')
     out.append('M140 S0')
@@ -217,6 +217,6 @@ def slice_stl(path, settings):
     out.append('M84')
     end_gcode = (settings.get('end_gcode') or '').strip()
     if end_gcode:
-        out.append('; end g-code z ustawien STL AutoPrint')
+        out.append('; end g-code from the STL AutoPrint settings')
         out.append(end_gcode)
     return '\n'.join(out) + '\n', layers, total_e

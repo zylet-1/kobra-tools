@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Kobra Notify - melodia M300 po zakonczeniu druku (port 7136)
+# Kobra Notify - M300 melody after a print finishes (port 7136)
 import json, os, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.request import Request, urlopen
@@ -48,7 +48,7 @@ def watcher():
             state["error"] = str(e)
         time.sleep(3)
 
-PAGE = """<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Kobra Notify</title>
 <style>body{font-family:sans-serif;background:#111;color:#eee;max-width:560px;margin:20px auto;padding:0 16px}
 .card{background:#1d1d1d;border-radius:12px;padding:16px;margin:12px 0}
@@ -56,24 +56,24 @@ textarea{width:100%;height:220px;background:#161616;color:#eee;border:1px solid 
 button{font-size:16px;padding:12px 18px;margin:4px;border:0;border-radius:10px;cursor:pointer;background:#2ecc71}
 .test{background:#f5a623}.muted{color:#999}</style></head><body>
 <h1>Kobra Notify</h1>
-<div class="card"><p>Melodia M300 po zakończeniu druku.</p>
-<label><input type="checkbox" id="enabled"> Włączone</label>
+<div class="card"><p>M300 melody after a print finishes.</p>
+<label><input type="checkbox" id="enabled"> Enabled</label>
 <p class="muted" id="st"></p>
 <textarea id="melody"></textarea><br>
-<button onclick="save()">Zapisz</button>
-<button class="test" onclick="test()">Test melodii</button>
+<button onclick="save()">Save</button>
+<button class="test" onclick="test()">Test melody</button>
 <p class="muted" id="msg"></p></div>
 <script>
 function load(){fetch('/settings').then(r=>r.json()).then(d=>{
  document.getElementById('enabled').checked=d.enabled;
  document.getElementById('melody').value=d.melody;
- document.getElementById('st').textContent='Stan druku: '+(d.state||'?')+(d.error?' · '+d.error:'');});}
+ document.getElementById('st').textContent='Print state: '+(d.state||'?')+(d.error?' · '+d.error:'');});}
 function save(){fetch('/settings',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({enabled:document.getElementById('enabled').checked,
  melody:document.getElementById('melody').value})})
- .then(r=>r.json()).then(d=>document.getElementById('msg').textContent=d.ok?'Zapisano':'Błąd');}
+ .then(r=>r.json()).then(d=>document.getElementById('msg').textContent=d.ok?'Saved':'Error');}
 function test(){fetch('/test',{method:'POST'}).then(r=>r.json())
- .then(d=>document.getElementById('msg').textContent=d.ok?'Gra…':'Błąd: '+d.error);}
+ .then(d=>document.getElementById('msg').textContent=d.ok?'Playing…':'Error: '+d.error);}
 load();
 </script></body></html>"""
 

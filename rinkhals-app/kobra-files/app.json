@@ -1,1 +1,1 @@
-{"$version": "1", "name": "Kobra Files", "description": "Lista plikow G-code/STL na drukarce i USB: pobieranie, usuwanie, upload; strona WWW na porcie 7133", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}
+{"$version": "1", "name": "Kobra Files", "description": "List of G-code/STL files on the printer and USB: download, delete, upload; web page on port 7133", "version": "1.0", "depends": [], "requirements": {"cpu": 0, "memory": 0}}
