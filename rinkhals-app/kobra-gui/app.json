@@ -1,0 +1,53 @@
+{
+    "$version": "1",
+    "depends": [],
+    "description": "Themed printer GUI with themes from GitHub Pages. The theme restyles the whole touchscreen (gradient backgrounds, button shape/borders, home, menus, settings, Rinkhals screens) and the web dashboard on port 7137. Pick default to restore the stock look",
+    "name": "Kobra GUI",
+    "properties": {
+        "custom_theme_url": {
+            "default": "",
+            "display": "Custom theme URL (used when Theme = custom)",
+            "type": "text"
+        },
+        "screen_theme": {
+            "default": "on",
+            "display": "Touchscreen theme",
+            "options": [
+                "on",
+                "off"
+            ],
+            "type": "enum"
+        },
+        "status": {
+            "display": "Kobra GUI status",
+            "type": "report"
+        },
+        "theme": {
+            "default": "geometry-dash",
+            "display": "Theme (touchscreen + web)",
+            "options": [
+                "geometry-dash",
+                "fortnite",
+                "skibidi",
+                "minecraft",
+                "roblox",
+                "neon-night",
+                "clean-light",
+                "custom",
+                "default"
+            ],
+            "type": "enum"
+        },
+        "themes_url": {
+            "advanced": true,
+            "default": "https://zylet-1.github.io/kobra-gui/themes.json",
+            "display": "Themes list URL (themes.json on GitHub Pages)",
+            "type": "text"
+        }
+    },
+    "requirements": {
+        "cpu": 0,
+        "memory": 0
+    },
+    "version": "1.2.0"
+}

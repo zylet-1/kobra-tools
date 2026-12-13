@@ -1,7 +1,7 @@
 #!/bin/sh
-# Kobra Tools: installs seven Rinkhals apps at once
+# Kobra Tools: installs eight Rinkhals apps at once
 # (kobra-sleep, stl-autoprint, kobra-panel, kobra-files, kobra-temps,
-#  kobra-ace, kobra-notify)
+#  kobra-ace, kobra-notify, kobra-gui)
 #
 # NOTE: the printer firmware only runs this installer when the package is
 # copied to the USB drive as aGVscF9zb3Nf/update.swu (exactly that name).
@@ -23,7 +23,7 @@ APPS_ROOT=/useremain/home/rinkhals/apps
 mkdir -p $APPS_ROOT
 
 INSTALLED=0
-for APP in kobra-sleep stl-autoprint kobra-panel kobra-files kobra-temps kobra-ace kobra-notify; do
+for APP in kobra-sleep stl-autoprint kobra-panel kobra-files kobra-temps kobra-ace kobra-notify kobra-gui; do
     SRC=$UPDATE_PATH/$APP
     if [ ! -f $SRC/app.sh ]; then
         echo "App $APP missing from the package, skipping"
